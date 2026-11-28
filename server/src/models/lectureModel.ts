@@ -42,4 +42,15 @@ export const lectureModel = {
       where: { id },
     });
   },
+
+  async reorder(courseId: number, lectureIds: number[]) {
+    return prisma.$transaction(
+      lectureIds.map((id, index) =>
+        prisma.lecture.updateMany({
+          where: { id, courseId },
+          data: { position: index },
+        })
+      )
+    );
+  },
 };

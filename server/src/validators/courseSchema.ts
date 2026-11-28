@@ -15,6 +15,9 @@ export const courseIdParamSchema = z.object({
 export const courseListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
+  search: z.string().trim().max(100).optional(),
+  pricing: z.enum(["all", "free", "paid", "discounted"]).default("all"),
+  sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
 });
 
 export const createCourseSchema = z.object({

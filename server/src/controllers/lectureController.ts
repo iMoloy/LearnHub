@@ -53,4 +53,21 @@ export const lectureController = {
       data: { id },
     });
   },
+
+  async reorder(req: Request, res: Response): Promise<void> {
+    const courseId = Number(req.params.courseId);
+    const course = await courseModel.findById(courseId);
+    if (!course) {
+      throw new AppError("Course not found", 404);
+    }
+
+    const { lectureIds } = req.body as { lectureIds: number[] };
+    await lectureModel.reorder(courseId, lectureIds);
+    const lectures = await lectureModel.findByCourseId(courseId);
+
+    res.json({
+      success: true,
+      data: lectures,
+    });
+  },
 };

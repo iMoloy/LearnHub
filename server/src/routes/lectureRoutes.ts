@@ -6,6 +6,7 @@ import {
   courseIdLectureParamSchema,
   createLectureSchema,
   lectureIdParamSchema,
+  reorderLecturesSchema,
   updateLectureSchema,
 } from "../validators/lectureSchema.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -24,6 +25,14 @@ router.post(
   requireAdmin,
   validate({ params: courseIdLectureParamSchema, body: createLectureSchema }),
   asyncHandler(lectureController.create)
+);
+
+router.put(
+  "/courses/:courseId/lectures/reorder",
+  authMiddleware,
+  requireAdmin,
+  validate({ params: courseIdLectureParamSchema, body: reorderLecturesSchema }),
+  asyncHandler(lectureController.reorder)
 );
 
 router.put(

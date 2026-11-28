@@ -12,15 +12,54 @@ export interface CourseCreateInput {
 
 export type CourseUpdateInput = Partial<CourseCreateInput>;
 
+export interface CourseFindAllParams {
+  page: number;
+  limit: number;
+  search?: string;
+  pricing?: "all" | "free" | "paid" | "discounted";
+  sort?: "newest" | "price_asc" | "price_desc";
+}
+
 export const courseModel = {
-  async findAll({ page, limit }: { page: number; limit: number }) {
+  async findAll({
+    page,
+    limit,
+    search,
+    pricing = "all",
+    sort = "newest",
+  }: CourseFindAllParams) {
     const skip = (page - 1) * limit;
+
+    const where: Record<string, unknown> = {};
+    if (search) {
+      where.OR = [
+        { title: { contains: search, mode: "insensitive" } },
+        { description: { contains: search, mode: "insensitive" } },
+        { instructorName: { contains: search, mode: "insensitive" } },
+      ];
+    }
+
+    if (pricing === "free") {
+      where.price = 0;
+    } else if (pricing === "paid") {
+      where.price = { gt: 0 };
+    } else if (pricing === "discounted") {
+      where.discountPercent = { gt: 0 };
+    }
+
+    const orderBy =
+      sort === "price_asc"
+        ? { price: "asc" as const }
+        : sort === "price_desc"
+        ? { price: "desc" as const }
+        : { createdAt: "desc" as const };
 
     const [courses, total] = await Promise.all([
       prisma.course.findMany({
+        where,
         skip,
         take: limit,
-        orderBy: { createdAt: "desc" },
+        orderBy,
         select: {
           id: true,
           title: true,
@@ -37,7 +76,7 @@ export const courseModel = {
           },
         },
       }),
-      prisma.course.count(),
+      prisma.course.count({ where }),
     ]);
 
     const items = courses.map(({ _count, price, ...rest }) => ({

@@ -46,3 +46,9 @@ export const createLectureSchema = z.object({
 });
 
 export const updateLectureSchema = createLectureSchema.partial();
+
+export const reorderLecturesSchema = z.object({
+  lectureIds: z
+    .array(z.coerce.number().int().positive())
+    .min(1, "At least one lecture ID is required"),
+});

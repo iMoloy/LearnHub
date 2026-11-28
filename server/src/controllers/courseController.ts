@@ -6,8 +6,17 @@ export const courseController = {
   async list(req: Request, res: Response): Promise<void> {
     const page = Number(req.query.page ?? 1);
     const limit = Number(req.query.limit ?? 20);
+    const search = typeof req.query.search === "string" ? req.query.search : undefined;
+    const pricing = (req.query.pricing as "all" | "free" | "paid" | "discounted") ?? "all";
+    const sort = (req.query.sort as "newest" | "price_asc" | "price_desc") ?? "newest";
 
-    const { items, pagination } = await courseModel.findAll({ page, limit });
+    const { items, pagination } = await courseModel.findAll({
+      page,
+      limit,
+      search,
+      pricing,
+      sort,
+    });
 
     res.json({
       success: true,
