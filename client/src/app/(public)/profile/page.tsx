@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { getToken } from "@/lib/session";
 import { logoutAction } from "@/actions/auth";
+import { ProfileNameForm } from "@/components/profile-name-form";
+import type { Course, PaginatedResponse } from "@/types";
 
 export const metadata: Metadata = {
   title: "My Profile — LearnHub",
@@ -16,6 +18,18 @@ interface UserProfile {
   email: string;
   role: string;
   createdAt: string;
+}
+
+async function getTotalCourses(): Promise<number> {
+  try {
+    const res = await api.get<PaginatedResponse<Course>>("/api/courses?limit=1", {
+      tags: ["courses"],
+      revalidate: 60,
+    });
+    return res.pagination.total;
+  } catch {
+    return 0;
+  }
 }
 
 export default async function ProfilePage() {
@@ -35,6 +49,7 @@ export default async function ProfilePage() {
     redirect("/auth");
   }
 
+  const totalCourses = await getTotalCourses();
   const initial = user.name.charAt(0).toUpperCase();
 
   return (
@@ -122,12 +137,12 @@ export default async function ProfilePage() {
               </div>
 
               <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-neutral-900/60 border border-gray-100 dark:border-neutral-800/80">
-                <dt className="text-gray-400 dark:text-neutral-500 font-medium mb-1">Email Verification</dt>
+                <dt className="text-gray-400 dark:text-neutral-500 font-medium mb-1">Account Status</dt>
                 <dd className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  Verified
+                  Active
                 </dd>
               </div>
 
@@ -141,6 +156,8 @@ export default async function ProfilePage() {
                 </dd>
               </div>
             </dl>
+
+            <ProfileNameForm currentName={user.name} />
           </div>
 
           {/* Quick Shortcuts */}
@@ -154,8 +171,12 @@ export default async function ProfilePage() {
                 href="/courses"
                 className="p-3 rounded-2xl border border-gray-100 dark:border-neutral-800 hover:bg-gray-50 dark:hover:bg-neutral-900 transition-colors text-center"
               >
-                <span className="block text-base font-bold text-gray-900 dark:text-white">12</span>
-                <span className="text-[11px] text-gray-500 dark:text-neutral-400">Available Courses</span>
+                <span className="block text-base font-bold text-gray-900 dark:text-white">
+                  {totalCourses}
+                </span>
+                <span className="text-[11px] text-gray-500 dark:text-neutral-400">
+                  Available Courses
+                </span>
               </Link>
 
               <Link

@@ -119,14 +119,14 @@ export default async function CertificatesPage() {
 
             <div className="mt-auto pt-2">
               <Link
-                href={cert.credentialUrl || "#"}
+                href={`/certificates/${encodeURIComponent(cert.certCode)}`}
                 className="w-full text-center text-xs font-medium py-2.5 px-3 rounded-xl bg-gray-50 dark:bg-neutral-900 text-gray-700 dark:text-neutral-200 hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 transition-colors flex items-center justify-center gap-1.5"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                   <path d="M12 15l-4-4 1.4-1.4 1.6 1.6V3h2v8.2l1.6-1.6L16 11l-4 4z" />
                   <path d="M20 18v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2" />
                 </svg>
-                Download PDF Certificate
+                View &amp; Download PDF
               </Link>
             </div>
           </article>
