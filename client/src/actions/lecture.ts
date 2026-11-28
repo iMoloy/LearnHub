@@ -32,7 +32,10 @@ export async function createLectureAction(
 
   try {
     await api.post(`/api/courses/${courseId}/lectures`, payload, { token });
+    updateTag("courses");
     updateTag(`course-${courseId}`);
+    revalidatePath("/", "page");
+    revalidatePath("/courses", "page");
     revalidatePath(`/courses/${courseId}`, "page");
     revalidatePath(`/admin/courses/${courseId}/lectures`, "page");
   } catch (err) {
@@ -77,6 +80,31 @@ export async function deleteLectureAction(
 
   try {
     await api.delete(`/api/lectures/${lectureId}`, { token });
+    updateTag("courses");
+    updateTag(`course-${courseId}`);
+    revalidatePath("/", "page");
+    revalidatePath("/courses", "page");
+    revalidatePath(`/courses/${courseId}`, "page");
+    revalidatePath(`/admin/courses/${courseId}/lectures`, "page");
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+
+  return { success: true };
+}
+
+export async function reorderLecturesAction(
+  courseId: number,
+  lectureIds: number[]
+): Promise<ActionResult> {
+  const token = await authToken();
+
+  try {
+    await api.put(
+      `/api/courses/${courseId}/lectures/reorder`,
+      { lectureIds },
+      { token }
+    );
     updateTag(`course-${courseId}`);
     revalidatePath(`/courses/${courseId}`, "page");
     revalidatePath(`/admin/courses/${courseId}/lectures`, "page");

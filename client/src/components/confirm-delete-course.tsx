@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { deleteCourseAction } from "@/actions/course";
 
 interface ConfirmDeleteCourseProps {
@@ -12,6 +12,15 @@ export function ConfirmDeleteCourse({ courseId, courseTitle }: ConfirmDeleteCour
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && !loading) setOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, loading]);
 
   async function handleDelete() {
     setLoading(true);
@@ -49,20 +58,20 @@ export function ConfirmDeleteCourse({ courseId, courseTitle }: ConfirmDeleteCour
           />
 
           {/* Dialog */}
-          <div className="relative bg-white rounded-xl shadow-xl max-w-sm w-full p-6 z-10">
+          <div className="relative bg-white dark:bg-neutral-950 border border-gray-100 dark:border-neutral-800 rounded-xl shadow-xl max-w-sm w-full p-6 z-10">
             <h2
               id="delete-dialog-title"
-              className="text-base font-semibold text-gray-900 mb-2"
+              className="text-base font-semibold text-gray-900 dark:text-white mb-2"
             >
               Delete course?
             </h2>
-            <p className="text-sm text-gray-500 mb-5">
-              <span className="font-medium text-gray-700">&ldquo;{courseTitle}&rdquo;</span>{" "}
+            <p className="text-sm text-gray-500 dark:text-neutral-400 mb-5">
+              <span className="font-medium text-gray-700 dark:text-neutral-200">&ldquo;{courseTitle}&rdquo;</span>{" "}
               and all its lectures will be permanently removed. This cannot be undone.
             </p>
 
             {error && (
-              <p role="alert" className="text-sm text-red-500 mb-4">
+              <p role="alert" className="text-sm text-red-500 dark:text-rose-400 mb-4">
                 {error}
               </p>
             )}
@@ -72,7 +81,7 @@ export function ConfirmDeleteCourse({ courseId, courseTitle }: ConfirmDeleteCour
                 type="button"
                 onClick={() => setOpen(false)}
                 disabled={loading}
-                className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 border border-gray-200 dark:border-neutral-700 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-900 transition-colors"
               >
                 Cancel
               </button>

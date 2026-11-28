@@ -36,9 +36,9 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-black transition-colors">
       {/* Admin top bar */}
-      <header className="fixed top-0 inset-x-0 h-14 bg-white border-b border-gray-100 z-20 flex items-center justify-between px-4 sm:px-6">
+      <header className="fixed top-0 inset-x-0 h-14 bg-white dark:bg-black border-b border-gray-100 dark:border-neutral-800 z-20 flex items-center justify-between px-4 sm:px-6">
         <Link href="/admin" aria-label="LearnHub Admin">
           <BrandLogo subtitle="Admin" />
         </Link>
@@ -46,14 +46,14 @@ export default async function AdminLayout({
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="text-sm text-gray-500 hover:text-gray-900 transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-100"
+            className="text-sm text-gray-500 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-900"
           >
             View Site
           </Link>
           <form action={logoutAction}>
             <button
               type="submit"
-              className="text-sm text-gray-500 hover:text-gray-900 transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-100"
+              className="text-sm text-gray-500 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-900"
             >
               Sign out
             </button>
