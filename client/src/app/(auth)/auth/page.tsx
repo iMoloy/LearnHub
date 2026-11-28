@@ -29,12 +29,19 @@ function GoogleErrorAlert() {
   const error = searchParams.get("error");
   if (!error) return null;
 
+  let decodedError = error;
+  try {
+    decodedError = decodeURIComponent(error);
+  } catch {
+    decodedError = error;
+  }
+
   const message =
     error === "google_cancelled"
       ? "Google sign-in was cancelled."
       : error === "invalid_state"
       ? "Security session expired. Please try again."
-      : decodeURIComponent(error);
+      : decodedError;
 
   return (
     <div
@@ -318,6 +325,7 @@ export default function AuthPage() {
         {/* 3. ADMIN LOGIN FORM */}
         {tab === "admin" && (
           <form action={adminLoginFormAction} className="space-y-4" noValidate>
+            <input type="hidden" name="intent" value="admin" />
             {!adminLoginState.success && adminLoginState.error && (
               <div
                 role="alert"

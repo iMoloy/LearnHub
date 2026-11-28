@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { logoutAction } from "@/actions/auth";
 
 export interface TopbarUser {
@@ -39,6 +39,10 @@ export function Topbar({ user, sidebarCollapsed }: TopbarProps) {
     getThemeSnapshot,
     getThemeServerSnapshot
   );
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
 
   function toggleTheme() {
     const next = !dark;

@@ -38,6 +38,7 @@ export async function createCourseAction(
     await api.post("/api/courses", payload, { token });
     updateTag("courses");
     revalidatePath("/", "page");
+    revalidatePath("/courses", "page");
     revalidatePath("/admin", "page");
   } catch (err) {
     return { success: false, error: (err as Error).message };
@@ -70,6 +71,7 @@ export async function updateCourseAction(
     updateTag("courses");
     updateTag(`course-${id}`);
     revalidatePath("/", "page");
+    revalidatePath("/courses", "page");
     revalidatePath(`/courses/${id}`, "page");
     revalidatePath("/admin", "page");
   } catch (err) {
@@ -85,7 +87,10 @@ export async function deleteCourseAction(id: number): Promise<ActionResult> {
   try {
     await api.delete(`/api/courses/${id}`, { token });
     updateTag("courses");
+    updateTag(`course-${id}`);
     revalidatePath("/", "page");
+    revalidatePath("/courses", "page");
+    revalidatePath(`/courses/${id}`, "page");
     revalidatePath("/admin", "page");
   } catch (err) {
     return { success: false, error: (err as Error).message };

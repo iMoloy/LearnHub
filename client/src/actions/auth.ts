@@ -1,7 +1,10 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getToken } from "@/lib/session";
+import { api } from "@/lib/api";
 import type { ActionResult } from "@/types";
 
 const COOKIE_NAME = process.env.SESSION_COOKIE_NAME ?? "learnhub_token";
@@ -61,6 +64,7 @@ export async function loginAction(
 ): Promise<ActionResult> {
   const email = formData.get("email")?.toString().trim() ?? "";
   const password = formData.get("password")?.toString() ?? "";
+  const intent = formData.get("intent")?.toString() ?? "student";
 
   if (!email || !password) {
     return { success: false, error: "Email and password are required." };
@@ -88,6 +92,13 @@ export async function loginAction(
     return { success: false, error: "Could not connect to the server." };
   }
 
+  if (intent === "admin" && userRole !== "ADMIN") {
+    return {
+      success: false,
+      error: "This account does not have administrator privileges.",
+    };
+  }
+
   const store = await cookies();
   store.set(COOKIE_NAME, token, {
     httpOnly: true,
@@ -102,6 +113,30 @@ export async function loginAction(
     redirect("/admin");
   } else {
     redirect("/profile");
+  }
+}
+
+export async function updateProfileAction(
+  _prevState: ActionResult<{ name: string }>,
+  formData: FormData
+): Promise<ActionResult<{ name: string }>> {
+  const token = await getToken();
+  if (!token) {
+    return { success: false, error: "Please sign in again." };
+  }
+
+  const name = formData.get("name")?.toString().trim() ?? "";
+  if (name.length < 2) {
+    return { success: false, error: "Name must be at least 2 characters." };
+  }
+
+  try {
+    await api.patch("/api/auth/me", { name }, { token });
+    revalidatePath("/profile", "page");
+    revalidatePath("/", "layout");
+    return { success: true, data: { name } };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
   }
 }
 

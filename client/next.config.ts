@@ -36,7 +36,7 @@ const nextConfig: NextConfig = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline'",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: https://i.ytimg.com https://img.youtube.com https://images.unsplash.com https://res.cloudinary.com",
+              "img-src 'self' data: https://i.ytimg.com https://img.youtube.com https://images.unsplash.com https://res.cloudinary.com https://*.githubusercontent.com",
               "frame-src https://www.youtube-nocookie.com",
               "connect-src 'self'",
               "font-src 'self'",

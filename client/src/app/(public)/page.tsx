@@ -28,7 +28,7 @@ export default async function HomePage() {
     <section>
       {/* Header row */}
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-xl font-semibold text-gray-900 dark:text-white">All Course</h1>
+        <h1 className="text-xl font-semibold text-gray-900 dark:text-white">All Courses</h1>
         <Link
           href="/courses"
           className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-neutral-700 rounded-full px-4 py-1.5 hover:bg-gray-50 dark:hover:bg-neutral-900 transition-colors"

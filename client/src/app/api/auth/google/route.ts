@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
-const GOOGLE_REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI!;
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const STATE_COOKIE = "learnhub_oauth_state";
 
 export async function GET(request: Request) {
+  if (!GOOGLE_CLIENT_ID) {
+    return NextResponse.redirect(
+      new URL("/auth?error=google_not_configured", request.url)
+    );
+  }
   const origin = new URL(request.url).origin;
   const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${origin}/api/auth/google/callback`;
   const state = crypto.randomUUID();

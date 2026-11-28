@@ -43,7 +43,7 @@ export function LectureList({ lectures }: LectureListProps) {
                 <button
                   type="button"
                   onClick={() => setActiveId(null)}
-                  className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-gray-50 dark:bg-neutral-900 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 transition-colors min-h-11"
+                  className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-gray-50 dark:bg-neutral-900 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 transition-colors min-h-11"
                   aria-expanded={true}
                 >
                   <span>Course Content</span>
@@ -54,7 +54,7 @@ export function LectureList({ lectures }: LectureListProps) {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
-                    className="flex-shrink-0 text-gray-400"
+                    className="flex-shrink-0 text-gray-400 dark:text-neutral-500"
                     aria-hidden="true"
                   >
                     <path d="M18 15l-6-6-6 6" />
@@ -64,7 +64,7 @@ export function LectureList({ lectures }: LectureListProps) {
                 <div className="mt-4">
                   <VideoPlayer videoUrl={lecture.videoUrl} title={lecture.title} />
                   {lecture.description && (
-                    <p className="mt-3 text-sm text-gray-500 leading-relaxed">
+                    <p className="mt-3 text-sm text-gray-500 dark:text-neutral-400 leading-relaxed">
                       {lecture.description}
                     </p>
                   )}
@@ -74,13 +74,13 @@ export function LectureList({ lectures }: LectureListProps) {
               <button
                 type="button"
                 onClick={() => setActiveId(lecture.id)}
-                className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-gray-50/70 transition-colors min-h-11"
+                className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-gray-50/70 dark:hover:bg-neutral-900/70 transition-colors min-h-11"
                 aria-expanded={false}
               >
-                <span className="text-sm text-gray-400 font-medium flex-shrink-0">
+                <span className="text-sm text-gray-400 dark:text-neutral-500 font-medium flex-shrink-0">
                   Chapter : {index + 1}
                 </span>
-                <span className="text-sm font-medium text-gray-800 truncate flex-1 text-right">
+                <span className="text-sm font-medium text-gray-800 dark:text-neutral-200 truncate flex-1 text-right">
                   {lecture.title}
                 </span>
                 <svg
@@ -90,11 +90,10 @@ export function LectureList({ lectures }: LectureListProps) {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  className="flex-shrink-0 text-gray-400"
+                  className="flex-shrink-0 text-gray-400 dark:text-neutral-500"
                   aria-hidden="true"
                 >
-                  <rect x="5" y="11" width="14" height="10" rx="2" />
-                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  <polygon points="6 4 20 12 6 20 6 4" />
                 </svg>
               </button>
             )}

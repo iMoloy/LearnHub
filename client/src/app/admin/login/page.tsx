@@ -65,6 +65,7 @@ export default function AdminLoginPage() {
         )}
 
         <form action={formAction} className="space-y-4" noValidate>
+          <input type="hidden" name="intent" value="admin" />
           <div>
             <label
               htmlFor="email"

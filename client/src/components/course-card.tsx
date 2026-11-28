@@ -76,19 +76,19 @@ export function CourseCard({ course, priority = false }: CourseCardProps) {
         <div className="flex items-center gap-2 mt-auto pt-1">
           {discountedPrice != null ? (
             <>
-              <span className="text-xs text-gray-400 line-through">
+              <span className="text-xs text-gray-400 dark:text-neutral-500 line-through">
                 ${originalPrice.toFixed(0)}
               </span>
-              <span className="text-sm font-bold text-gray-900">
+              <span className="text-sm font-bold text-gray-900 dark:text-white">
                 ${discountedPrice.toFixed(0)}
               </span>
-              <span className="text-[10px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-semibold text-orange-600 dark:text-orange-300 bg-orange-50 dark:bg-orange-950/60 px-2 py-0.5 rounded-full">
                 {course.discountPercent}% OFF
               </span>
             </>
           ) : (
-            <span className="text-sm font-bold text-gray-900">
-              ${originalPrice.toFixed(0)}
+            <span className="text-sm font-bold text-gray-900 dark:text-white">
+              {originalPrice === 0 ? "Free" : `$${originalPrice.toFixed(0)}`}
             </span>
           )}
         </div>
