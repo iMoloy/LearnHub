@@ -27,13 +27,13 @@ A modern, high-performance, full-stack Learning Management System (LMS) built wi
 ## 🚀 Key Features
 
 ### 🎓 1. Student Portal & Learning Experience
-- **Dynamic Course Catalog (`/`, `/courses`):** Browse 12+ real-world courses with instant category filtering, price calculations, lecture counts, and discount badges.
-- **Interactive Course Details (`/courses/[id]`):** Deep dive into curriculum outlines, instructor bios, enrolled stats, and collapsible lecture accordions.
-- **Click-to-Load YouTube Facade Player:** Eliminates third-party iframe render blocking, improves initial load performance by 10x, and ensures privacy using `youtube-nocookie.com`.
-- **Certificates Dashboard (`/certificates`):** Dynamic credential tracking with distinction grades, verifiable credential IDs, and printable certificate downloads.
-- **Learning Progress Tracker (`/progress`):** Real-time progress bars, lecture watch completion counters, and study duration analytics.
-- **Community Forum (`/community`):** Interactive peer discussions, technical Q&A topics, staff picks, solved badges, and upvoting counters.
-- **Skill Quizzes & Assessments (`/quiz`):** Module-end assessments categorized by difficulty (Beginner, Intermediate, Advanced) with pass scores and retake capabilities.
+- **Dynamic Course Catalog (`/`, `/courses`):** Browse courses with search, pricing filters (All, Free, Paid, On Sale), sorting, pagination, lecture counts, and discount badges.
+- **Interactive Course Details (`/courses/[id]`):** Deep dive into curriculum outlines, instructor info, and collapsible lecture accordions.
+- **Click-to-Load YouTube Facade Player:** Eliminates third-party iframe render blocking, improves initial load performance, and ensures privacy using `youtube-nocookie.com`.
+- **Certificates Dashboard (`/certificates`, `/certificates/[certCode]`):** Credential tracking with distinction grades, verifiable credential IDs, and printable PDF certificate views (`Print / Save PDF`).
+- **Learning Progress Tracker (`/progress`):** Progress bars, lecture watch completion counters, and study duration display.
+- **Community Forum (`/community`):** Peer discussions, topic filtering, authenticated new discussion posting, and upvoting counters.
+- **Skill Quizzes & Assessments (`/quiz`):** Interactive topic quizzes categorized by difficulty (Beginner, Intermediate, Advanced) with instant scoring and retake capabilities.
 
 ### 🛡️ 2. Secure Authentication & Role-Based Access Control
 - **Unified 3-Way Auth Hub (`/auth`):**
@@ -154,16 +154,18 @@ LearnHub/
 | `POST` | `/api/auth/login` | Login with email & password | ❌ Public |
 | `POST` | `/api/auth/google` | Google OAuth token exchange | ❌ Public |
 | `GET` | `/api/auth/me` | Fetch authenticated user profile | ✅ Bearer JWT |
+| `PATCH` | `/api/auth/me` | Update authenticated user's display name | ✅ Bearer JWT |
 
 ### 📚 Courses & Lectures (`/api/courses`)
 | Method | Endpoint | Description | Auth Required |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/courses` | List all courses (paginated) | ❌ Public |
+| `GET` | `/api/courses` | List courses (paginated, search, pricing, sort) | ❌ Public |
 | `GET` | `/api/courses/:id` | Get course details with lectures | ❌ Public |
 | `POST` | `/api/courses` | Create a new course | 👑 Admin Only |
 | `PUT` | `/api/courses/:id` | Update course metadata | 👑 Admin Only |
 | `DELETE` | `/api/courses/:id` | Delete course & all lectures | 👑 Admin Only |
 | `POST` | `/api/courses/:id/lectures`| Add a lecture to course | 👑 Admin Only |
+| `PUT` | `/api/courses/:courseId/lectures/reorder` | Reorder lectures within a course | 👑 Admin Only |
 | `PUT` | `/api/lectures/:id` | Update lecture details | 👑 Admin Only |
 | `DELETE` | `/api/lectures/:id` | Delete a specific lecture | 👑 Admin Only |
 
@@ -171,8 +173,11 @@ LearnHub/
 | Method | Endpoint | Description | Auth Required |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/certificates` | Fetch verified certificates list | ❌ Public |
+| `GET` | `/api/certificates/:certCode` | Verify a single certificate by code | ❌ Public |
 | `GET` | `/api/progress` | Fetch course learning progress | ❌ Public |
 | `GET` | `/api/community` | Fetch active forum discussions | ❌ Public |
+| `POST` | `/api/community` | Create a new forum discussion | ✅ Bearer JWT |
+| `POST` | `/api/community/:id/upvote` | Upvote a forum discussion | ✅ Bearer JWT |
 | `GET` | `/api/quizzes` | Fetch available & completed quizzes | ❌ Public |
 | `GET` | `/api/health` | Server uptime & status check | ❌ Public |
 
@@ -202,7 +207,7 @@ cp .env.example .env
 
 # Sync Prisma Schema & Seed Database
 pnpm exec prisma db push
-pnpm exec ts-node prisma/seed.ts
+pnpm prisma:seed
 
 # Start Express Dev Server (runs on port 4000)
 pnpm dev
