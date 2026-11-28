@@ -43,12 +43,27 @@ export const userModel = {
       update: {
         googleId: data.googleId,
         name: data.name,
+        role,
       },
       create: {
         name: data.name,
         email: data.email.toLowerCase(),
         googleId: data.googleId,
         role,
+      },
+    });
+  },
+
+  updateName(id: number, name: string) {
+    return prisma.user.update({
+      where: { id },
+      data: { name },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
       },
     });
   },

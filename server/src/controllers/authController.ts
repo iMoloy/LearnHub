@@ -86,7 +86,35 @@ export const authController = {
     }
 
     const { code, redirectUri } = req.body as { code: string; redirectUri?: string };
-    const effectiveRedirectUri = redirectUri || env.GOOGLE_REDIRECT_URI;
+
+    let effectiveRedirectUri = env.GOOGLE_REDIRECT_URI;
+    if (redirectUri) {
+      const allowedOrigins = env.FRONTEND_URL.split(",")
+        .map((url) => {
+          try {
+            return new URL(url.trim()).origin;
+          } catch {
+            return "";
+          }
+        })
+        .filter(Boolean);
+
+      if (env.NODE_ENV !== "production") {
+        allowedOrigins.push("http://localhost:3000", "http://127.0.0.1:3000");
+      }
+
+      try {
+        const parsed = new URL(redirectUri);
+        if (
+          allowedOrigins.includes(parsed.origin) &&
+          parsed.pathname === "/api/auth/google/callback"
+        ) {
+          effectiveRedirectUri = redirectUri;
+        }
+      } catch {
+        // Ignore malformed redirectUri and fall back to env.GOOGLE_REDIRECT_URI
+      }
+    }
 
     const client = new OAuth2Client(
       env.GOOGLE_CLIENT_ID,
@@ -112,7 +140,11 @@ export const authController = {
         errorObj?.message ||
         "Invalid Google authorization code";
       console.error("Google token exchange error:", details);
-      throw new AppError(`Google login error: ${details}`, 401);
+      const clientMessage =
+        env.NODE_ENV === "production"
+          ? "Google authentication failed. Please try again."
+          : `Google login error: ${details}`;
+      throw new AppError(clientMessage, 401);
     }
 
     if (!tokens.id_token) {
@@ -178,6 +210,20 @@ export const authController = {
     res.json({
       success: true,
       data: user,
+    });
+  },
+
+  async updateMe(req: AuthenticatedRequest, res: Response): Promise<void> {
+    if (!req.user) {
+      throw new AppError("Authentication required", 401);
+    }
+
+    const { name } = req.body as { name: string };
+    const updated = await userModel.updateName(req.user.userId, name);
+
+    res.json({
+      success: true,
+      data: updated,
     });
   },
 };

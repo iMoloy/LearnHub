@@ -5,6 +5,15 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
+  if (
+    process.env.NODE_ENV === "production" &&
+    !process.argv.includes("--force")
+  ) {
+    throw new Error(
+      "Refusing to run destructive seed in production without --force flag."
+    );
+  }
+
   const passwordHash = await bcrypt.hash("Admin123!", 10);
 
   await prisma.user.upsert({

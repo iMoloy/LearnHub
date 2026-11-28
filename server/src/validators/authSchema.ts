@@ -13,4 +13,9 @@ export const registerSchema = z.object({
 
 export const googleAuthSchema = z.object({
   code: z.string().min(1, "Authorization code is required"),
+  redirectUri: z.string().url("Valid redirect URI is required").optional(),
+});
+
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
 });

@@ -3,7 +3,12 @@ import { authController } from "../controllers/authController.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { loginRateLimiter } from "../middleware/rateLimit.js";
 import { validate } from "../middleware/validate.js";
-import { googleAuthSchema, loginSchema, registerSchema } from "../validators/authSchema.js";
+import {
+  googleAuthSchema,
+  loginSchema,
+  registerSchema,
+  updateProfileSchema,
+} from "../validators/authSchema.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 const router = Router();
@@ -30,5 +35,11 @@ router.post(
 );
 
 router.get("/me", authMiddleware, asyncHandler(authController.me));
+router.patch(
+  "/me",
+  authMiddleware,
+  validate({ body: updateProfileSchema }),
+  asyncHandler(authController.updateMe)
+);
 
 export default router;
