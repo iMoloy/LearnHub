@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
+import { LoadingSpinner } from "@/components/loading-spinner";
 
 interface CourseFiltersProps {
   initialSearch: string;
@@ -67,9 +68,16 @@ export function CourseFilters({
           <button
             type="submit"
             disabled={isPending}
-            className="px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold rounded-xl hover:bg-gray-700 dark:hover:bg-neutral-200 transition-colors min-h-10"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold rounded-xl hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60 transition-colors min-h-10"
           >
-            {isPending ? "…" : "Search"}
+            {isPending ? (
+              <>
+                <LoadingSpinner size="xs" variant="inverted" decorative />
+                <span>Searching…</span>
+              </>
+            ) : (
+              "Search"
+            )}
           </button>
         </form>
 
@@ -111,8 +119,16 @@ export function CourseFilters({
           })}
         </div>
 
-        <span className="text-xs text-gray-400 dark:text-neutral-500">
-          {total} {total === 1 ? "course" : "courses"} found
+        <span className="inline-flex items-center gap-2 text-xs text-gray-400 dark:text-neutral-500">
+          {isPending && (
+            <span className="inline-flex items-center gap-1.5 text-gray-600 dark:text-sky-400 font-medium">
+              <LoadingSpinner size="xs" variant="surface" decorative />
+              <span>Updating…</span>
+            </span>
+          )}
+          <span>
+            {total} {total === 1 ? "course" : "courses"} found
+          </span>
         </span>
       </div>
     </div>

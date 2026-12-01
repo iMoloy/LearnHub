@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { updateProfileAction } from "@/actions/auth";
+import { LoadingSpinner } from "@/components/loading-spinner";
 import type { ActionResult } from "@/types";
 
 const initialState: ActionResult<{ name: string }> = { success: false };
@@ -33,9 +34,10 @@ export function ProfileNameForm({ currentName }: { currentName: string }) {
         <button
           type="submit"
           disabled={isPending}
-          className="px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold rounded-xl hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60 transition-colors min-h-10"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold rounded-xl hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60 transition-colors min-h-10"
         >
-          {isPending ? "Saving…" : "Save Name"}
+          {isPending && <LoadingSpinner size="xs" variant="inverted" decorative />}
+          <span>{isPending ? "Saving…" : "Save Name"}</span>
         </button>
       </div>
       {state.error && (

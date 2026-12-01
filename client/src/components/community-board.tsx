@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { createDiscussionAction, upvoteDiscussionAction } from "@/actions/portal";
+import { LoadingSpinner } from "@/components/loading-spinner";
 import type { ActionResult, Course, Discussion } from "@/types";
 
 interface CommunityBoardProps {
@@ -203,9 +204,10 @@ export function CommunityBoard({
             <button
               type="submit"
               disabled={isPending}
-              className="px-5 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold rounded-xl hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold rounded-xl hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60"
             >
-              {isPending ? "Posting…" : "Publish Discussion"}
+              {isPending && <LoadingSpinner size="xs" variant="inverted" decorative />}
+              <span>{isPending ? "Posting…" : "Publish Discussion"}</span>
             </button>
           </div>
         </form>
@@ -319,9 +321,13 @@ export function CommunityBoard({
                   aria-label={`Upvote "${item.title}"`}
                   className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-gray-200 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-900 text-gray-600 dark:text-neutral-300 disabled:opacity-50 transition-colors"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M12 19V5M5 12l7-7 7 7" />
-                  </svg>
+                  {upvotingId === item.id ? (
+                    <LoadingSpinner size="xs" variant="surface" decorative />
+                  ) : (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M12 19V5M5 12l7-7 7 7" />
+                    </svg>
+                  )}
                   <span className="font-semibold text-gray-800 dark:text-white">
                     {item.upvotes}
                   </span>

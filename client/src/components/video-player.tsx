@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { LoadingSpinner } from "@/components/loading-spinner";
 import { extractYouTubeId, toEmbedUrl, toThumbnailUrl } from "@/lib/youtube";
 
 interface VideoPlayerProps {
@@ -11,6 +12,7 @@ interface VideoPlayerProps {
 
 export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
   const [playing, setPlaying] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
   const videoId = extractYouTubeId(videoUrl);
 
   if (!videoId) {
@@ -37,7 +39,12 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
 
   if (playing) {
     return (
-      <div className="aspect-video rounded-2xl overflow-hidden">
+      <div className="relative aspect-video rounded-2xl overflow-hidden bg-gray-100 dark:bg-neutral-950">
+        {!iframeLoaded && (
+          <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+            <LoadingSpinner size="lg" variant="surface" label="Loading video player" />
+          </div>
+        )}
         <iframe
           src={`${toEmbedUrl(videoId)}?autoplay=1`}
           title={title}
@@ -45,7 +52,8 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
           allowFullScreen
           loading="lazy"
           referrerPolicy="strict-origin-when-cross-origin"
-          className="w-full h-full border-0"
+          onLoad={() => setIframeLoaded(true)}
+          className="relative z-20 w-full h-full border-0"
         />
       </div>
     );
