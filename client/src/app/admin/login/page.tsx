@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { loginAction } from "@/actions/auth";
 import { BrandLogo } from "@/components/brand-logo";
+import { LoadingSpinner } from "@/components/loading-spinner";
 import type { ActionResult } from "@/types";
 
 const initialState: ActionResult = { success: false };
@@ -105,9 +106,10 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={isPending}
-            className="w-full py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold rounded-xl hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed transition-colors min-h-12 shadow-xs"
+            className="inline-flex items-center justify-center gap-2 w-full py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold rounded-xl hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed transition-colors min-h-12 shadow-xs"
           >
-            {isPending ? "Authenticating…" : "Sign In to Dashboard"}
+            {isPending && <LoadingSpinner size="xs" variant="inverted" decorative />}
+            <span>{isPending ? "Authenticating…" : "Sign In to Dashboard"}</span>
           </button>
         </form>
 

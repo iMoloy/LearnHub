@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
+import { LoadingSpinner } from "@/components/loading-spinner";
 import type { ActionResult } from "@/types";
 import { extractYouTubeId, toThumbnailUrl } from "@/lib/youtube";
 
@@ -120,9 +121,10 @@ export function LectureFormInline({
       <button
         type="submit"
         disabled={isPending}
-        className="px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold rounded-lg hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60 transition-colors min-h-11"
+        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold rounded-lg hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60 transition-colors min-h-11"
       >
-        {isPending ? "Saving…" : submitLabel}
+        {isPending && <LoadingSpinner size="xs" variant="inverted" decorative />}
+        <span>{isPending ? "Saving…" : submitLabel}</span>
       </button>
     </form>
   );

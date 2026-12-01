@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import { LoadingSpinner } from "@/components/loading-spinner";
 import type { ActionResult, Course } from "@/types";
 
 interface CourseFormProps {
@@ -160,9 +161,10 @@ export function CourseForm({ action, course, submitLabel = "Save course" }: Cour
         <button
           type="submit"
           disabled={isPending}
-          className="px-6 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold rounded-lg hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed transition-colors min-h-11"
+          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold rounded-lg hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed transition-colors min-h-11"
         >
-          {isPending ? "Saving…" : submitLabel}
+          {isPending && <LoadingSpinner size="xs" variant="inverted" decorative />}
+          <span>{isPending ? "Saving…" : submitLabel}</span>
         </button>
         <Link
           href="/admin"

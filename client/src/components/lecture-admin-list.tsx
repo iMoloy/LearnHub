@@ -8,6 +8,7 @@ import {
   updateLectureAction,
 } from "@/actions/lecture";
 import { LectureFormInline } from "@/components/lecture-form-inline";
+import { LoadingSpinner } from "@/components/loading-spinner";
 
 interface LectureAdminListProps {
   lectures: Lecture[];
@@ -56,6 +57,16 @@ export function LectureAdminList({ lectures, courseId }: LectureAdminListProps) 
           className="px-4 py-2.5 bg-red-50 dark:bg-rose-950/40 border border-red-100 dark:border-rose-800 rounded-lg text-xs text-red-600 dark:text-rose-300"
         >
           {error}
+        </div>
+      )}
+
+      {reordering && (
+        <div
+          role="status"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 text-xs font-medium text-gray-600 dark:text-neutral-300"
+        >
+          <LoadingSpinner size="xs" variant="surface" decorative />
+          <span>Updating lecture order…</span>
         </div>
       )}
 
@@ -175,9 +186,16 @@ function DeleteLectureButton({
           type="button"
           onClick={handleDelete}
           disabled={loading}
-          className="text-xs text-white bg-red-500 hover:bg-red-600 px-2 py-1 rounded disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1 text-xs text-white bg-red-500 hover:bg-red-600 px-2 py-1 rounded disabled:opacity-50 transition-colors"
         >
-          {loading ? "…" : "Confirm"}
+          {loading ? (
+            <>
+              <LoadingSpinner size="xs" variant="danger" decorative />
+              <span>Deleting…</span>
+            </>
+          ) : (
+            "Confirm"
+          )}
         </button>
         <button
           type="button"
