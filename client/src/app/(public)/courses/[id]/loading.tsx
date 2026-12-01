@@ -1,6 +1,9 @@
+import { PageLoader } from "@/components/loading-spinner";
+
 export default function CourseDetailLoading() {
   return (
     <div className="max-w-5xl">
+      <PageLoader label="Loading course details…" className="pt-0 pb-4" />
       {/* Breadcrumb skeleton */}
       <div className="h-4 w-40 bg-gray-200 dark:bg-neutral-800 rounded animate-pulse mb-5" />
 

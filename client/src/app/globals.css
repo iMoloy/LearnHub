@@ -34,3 +34,22 @@ body {
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+@keyframes learnhub-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-spin-reverse {
+  animation: learnhub-spin-reverse 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-reverse {
+    animation-duration: 2.4s;
+  }
+}
