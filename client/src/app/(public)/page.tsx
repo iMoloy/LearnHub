@@ -69,33 +69,44 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Compact Bento Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-6 sm:p-8">
+      {/* Compact Bento Hero with Platform-Matched Background */}
+      <section className="relative overflow-hidden rounded-3xl border border-gray-200/80 dark:border-neutral-800 bg-slate-900 p-6 sm:p-8 shadow-sm">
+        <Image
+          src="/images/hero-bg.svg"
+          alt=""
+          fill
+          priority
+          unoptimized
+          aria-hidden="true"
+          className="object-cover object-center opacity-90 dark:opacity-100 pointer-events-none select-none"
+        />
+        {/* Contrast scrim for crisp legibility */}
         <div
-          className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-indigo-950/45 dark:from-black/90 dark:via-black/75 dark:to-indigo-950/45"
           aria-hidden="true"
         />
+
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl space-y-3">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 backdrop-blur-xs">
               Interactive Learning Platform
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
               Build production-ready skills with structured courses &amp; verified certificates
             </h1>
-            <p className="text-sm text-gray-500 dark:text-neutral-400 leading-relaxed">
+            <p className="text-sm text-slate-300 leading-relaxed">
               Watch distraction-free video lectures, mark your progress lesson by lesson, challenge yourself with graded quizzes, and earn shareable credentials.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/courses"
-                className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white text-sm font-semibold transition-colors min-h-11"
+                className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold transition-colors min-h-11 shadow-sm"
               >
                 Explore Catalog
               </Link>
               <Link
                 href="/quiz"
-                className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-800 text-gray-700 dark:text-neutral-200 hover:bg-gray-50 dark:hover:bg-neutral-900 text-sm font-medium transition-colors min-h-11"
+                className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-white/20 bg-white/10 backdrop-blur-xs text-white hover:bg-white/20 text-sm font-medium transition-colors min-h-11"
               >
                 Take a Skill Quiz
               </Link>
@@ -103,27 +114,27 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-3 gap-3 lg:w-80 shrink-0">
-            <div className="rounded-2xl bg-gray-50 dark:bg-neutral-900/80 border border-gray-100 dark:border-neutral-800 p-3.5 text-center">
-              <p className="text-xl font-bold text-gray-900 dark:text-white">
+            <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5 text-center">
+              <p className="text-xl font-bold text-white">
                 {total}
               </p>
-              <p className="text-[11px] text-gray-500 dark:text-neutral-400 mt-0.5">
+              <p className="text-[11px] text-slate-300 mt-0.5">
                 Courses
               </p>
             </div>
-            <div className="rounded-2xl bg-gray-50 dark:bg-neutral-900/80 border border-gray-100 dark:border-neutral-800 p-3.5 text-center">
-              <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+            <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5 text-center">
+              <p className="text-xl font-bold text-indigo-300">
                 {freeCount}+
               </p>
-              <p className="text-[11px] text-gray-500 dark:text-neutral-400 mt-0.5">
+              <p className="text-[11px] text-slate-300 mt-0.5">
                 Free Tracks
               </p>
             </div>
-            <div className="rounded-2xl bg-gray-50 dark:bg-neutral-900/80 border border-gray-100 dark:border-neutral-800 p-3.5 text-center">
-              <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3.5 text-center">
+              <p className="text-xl font-bold text-emerald-300">
                 100%
               </p>
-              <p className="text-[11px] text-gray-500 dark:text-neutral-400 mt-0.5">
+              <p className="text-[11px] text-slate-300 mt-0.5">
                 Verified Certs
               </p>
             </div>
