@@ -5,6 +5,7 @@ export interface LectureCreateInput {
   title: string;
   description: string;
   videoUrl: string;
+  durationMinutes?: number | null;
   position: number;
 }
 

@@ -104,11 +104,10 @@ export async function loginAction(
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: 60 * 60 * 24 * 7,
     path: "/",
   });
 
-  // Redirect admins to /admin, students to /profile
   if (userRole === "ADMIN") {
     redirect("/admin");
   } else {
@@ -135,6 +134,43 @@ export async function updateProfileAction(
     revalidatePath("/profile", "page");
     revalidatePath("/", "layout");
     return { success: true, data: { name } };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+export async function changePasswordAction(
+  _prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const token = await getToken();
+  if (!token) {
+    return { success: false, error: "Please sign in again." };
+  }
+
+  const currentPassword = formData.get("currentPassword")?.toString() ?? "";
+  const newPassword = formData.get("newPassword")?.toString() ?? "";
+
+  if (!currentPassword) {
+    return { success: false, error: "Current password is required." };
+  }
+  if (newPassword.length < 6) {
+    return {
+      success: false,
+      error: "New password must be at least 6 characters.",
+    };
+  }
+
+  try {
+    await api.post(
+      "/api/auth/change-password",
+      {
+        currentPassword,
+        newPassword,
+      },
+      { token }
+    );
+    return { success: true };
   } catch (err) {
     return { success: false, error: (err as Error).message };
   }

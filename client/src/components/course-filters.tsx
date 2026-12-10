@@ -8,6 +8,8 @@ interface CourseFiltersProps {
   initialSearch: string;
   initialPricing: string;
   initialSort: string;
+  initialCategory: string;
+  initialLevel: string;
   total: number;
 }
 
@@ -18,10 +20,30 @@ const PRICING_OPTIONS = [
   { value: "discounted", label: "On Sale" },
 ];
 
+const CATEGORY_OPTIONS = [
+  "All",
+  "Web Development",
+  "UI/UX Design",
+  "Databases",
+  "DevOps",
+  "Backend & APIs",
+  "Data & Python",
+  "Security",
+];
+
+const LEVEL_OPTIONS = [
+  { value: "ALL", label: "All Levels" },
+  { value: "BEGINNER", label: "Beginner" },
+  { value: "INTERMEDIATE", label: "Intermediate" },
+  { value: "ADVANCED", label: "Advanced" },
+];
+
 export function CourseFilters({
   initialSearch,
   initialPricing,
   initialSort,
+  initialCategory,
+  initialLevel,
   total,
 }: CourseFiltersProps) {
   const router = useRouter();
@@ -32,7 +54,14 @@ export function CourseFilters({
   function updateQuery(updates: Record<string, string>) {
     const params = new URLSearchParams(searchParams.toString());
     for (const [key, value] of Object.entries(updates)) {
-      if (!value || value === "all" && key === "pricing" || value === "newest" && key === "sort") {
+      const isDefault =
+        !value ||
+        (key === "pricing" && value === "all") ||
+        (key === "sort" && value === "newest") ||
+        (key === "category" && value === "All") ||
+        (key === "level" && value === "ALL");
+
+      if (isDefault) {
         params.delete(key);
       } else {
         params.set(key, value);
@@ -51,8 +80,8 @@ export function CourseFilters({
   }
 
   return (
-    <div className="bg-white dark:bg-black rounded-2xl border border-gray-100 dark:border-neutral-800 p-4 mb-6 space-y-3">
-      <div className="flex flex-col md:flex-row md:items-center gap-3">
+    <div className="bg-white dark:bg-neutral-950 rounded-2xl border border-gray-100 dark:border-neutral-800 p-4 mb-6 space-y-3">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3">
         <form onSubmit={handleSearchSubmit} className="flex-1 flex gap-2">
           <label htmlFor="course-search" className="sr-only">
             Search courses
@@ -63,12 +92,12 @@ export function CourseFilters({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search courses by title, topic, or instructor…"
-            className="flex-1 px-4 py-2 text-sm border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-900 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white placeholder-gray-400 dark:placeholder-neutral-500 min-h-10"
+            className="flex-1 px-4 py-2 text-sm border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-900 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-gray-400 dark:placeholder-neutral-500 min-h-10"
           />
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold rounded-xl hover:bg-gray-700 dark:hover:bg-neutral-200 disabled:opacity-60 transition-colors min-h-10"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-600 dark:bg-indigo-500 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 dark:hover:bg-indigo-400 disabled:opacity-60 transition-colors min-h-10"
           >
             {isPending ? (
               <>
@@ -81,17 +110,42 @@ export function CourseFilters({
           </button>
         </form>
 
-        <div className="flex items-center gap-2">
-          <label htmlFor="course-sort" className="text-xs text-gray-500 dark:text-neutral-400">
-            Sort:
-          </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Filter by category"
+            value={initialCategory}
+            onChange={(e) => updateQuery({ category: e.target.value })}
+            className="px-3 py-2 text-xs font-medium border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-10"
+          >
+            {CATEGORY_OPTIONS.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat === "All" ? "All Topics" : cat}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by level"
+            value={initialLevel}
+            onChange={(e) => updateQuery({ level: e.target.value })}
+            className="px-3 py-2 text-xs font-medium border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-10"
+          >
+            {LEVEL_OPTIONS.map((lvl) => (
+              <option key={lvl.value} value={lvl.value}>
+                {lvl.label}
+              </option>
+            ))}
+          </select>
+
           <select
             id="course-sort"
+            aria-label="Sort courses"
             value={initialSort}
             onChange={(e) => updateQuery({ sort: e.target.value })}
-            className="px-3 py-2 text-xs font-medium border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white min-h-10"
+            className="px-3 py-2 text-xs font-medium border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-700 dark:text-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-10"
           >
             <option value="newest">Newest</option>
+            <option value="popular">Most Enrolled</option>
             <option value="price_asc">Price: Low to High</option>
             <option value="price_desc">Price: High to Low</option>
           </select>
@@ -99,7 +153,11 @@ export function CourseFilters({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by pricing">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Filter by pricing"
+        >
           {PRICING_OPTIONS.map((opt) => {
             const active = initialPricing === opt.value;
             return (
@@ -109,7 +167,7 @@ export function CourseFilters({
                 onClick={() => updateQuery({ pricing: opt.value })}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                   active
-                    ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+                    ? "bg-indigo-600 text-white dark:bg-indigo-500"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
                 }`}
               >
@@ -121,7 +179,7 @@ export function CourseFilters({
 
         <span className="inline-flex items-center gap-2 text-xs text-gray-400 dark:text-neutral-500">
           {isPending && (
-            <span className="inline-flex items-center gap-1.5 text-gray-600 dark:text-sky-400 font-medium">
+            <span className="inline-flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-medium">
               <LoadingSpinner size="xs" variant="surface" decorative />
               <span>Updating…</span>
             </span>

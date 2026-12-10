@@ -1,7 +1,6 @@
 import type { Request, Response } from "express";
 import bcrypt from "bcryptjs";
-import { OAuth2Client } from "google-auth-library";
-import { env } from "../config/env.js";
+import { prisma } from "../config/prisma.js";
 import { userModel } from "../models/userModel.js";
 import { signToken } from "../utils/jwt.js";
 import { AppError } from "../utils/AppError.js";
@@ -80,123 +79,6 @@ export const authController = {
     });
   },
 
-  async googleLogin(req: Request, res: Response): Promise<void> {
-    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
-      throw new AppError("Google OAuth is not configured on the server", 500);
-    }
-
-    const { code, redirectUri } = req.body as { code: string; redirectUri?: string };
-
-    let effectiveRedirectUri = env.GOOGLE_REDIRECT_URI;
-    if (redirectUri) {
-      const allowedOrigins = env.FRONTEND_URL.split(",")
-        .map((url) => {
-          try {
-            return new URL(url.trim()).origin;
-          } catch {
-            return "";
-          }
-        })
-        .filter(Boolean);
-
-      if (env.NODE_ENV !== "production") {
-        allowedOrigins.push("http://localhost:3000", "http://127.0.0.1:3000");
-      }
-
-      try {
-        const parsed = new URL(redirectUri);
-        if (
-          allowedOrigins.includes(parsed.origin) &&
-          parsed.pathname === "/api/auth/google/callback"
-        ) {
-          effectiveRedirectUri = redirectUri;
-        }
-      } catch {
-        // Ignore malformed redirectUri and fall back to env.GOOGLE_REDIRECT_URI
-      }
-    }
-
-    const client = new OAuth2Client(
-      env.GOOGLE_CLIENT_ID,
-      env.GOOGLE_CLIENT_SECRET,
-      effectiveRedirectUri
-    );
-
-    let tokens;
-    try {
-      const response = await client.getToken({
-        code,
-        redirect_uri: effectiveRedirectUri,
-      });
-      tokens = response.tokens;
-    } catch (err: unknown) {
-      const errorObj = err as {
-        response?: { data?: { error_description?: string; error?: string } };
-        message?: string;
-      };
-      const details =
-        errorObj?.response?.data?.error_description ||
-        errorObj?.response?.data?.error ||
-        errorObj?.message ||
-        "Invalid Google authorization code";
-      console.error("Google token exchange error:", details);
-      const clientMessage =
-        env.NODE_ENV === "production"
-          ? "Google authentication failed. Please try again."
-          : `Google login error: ${details}`;
-      throw new AppError(clientMessage, 401);
-    }
-
-    if (!tokens.id_token) {
-      throw new AppError("Google ID token missing", 401);
-    }
-
-    const ticket = await client.verifyIdToken({
-      idToken: tokens.id_token,
-      audience: env.GOOGLE_CLIENT_ID,
-    });
-
-    const payload = ticket.getPayload();
-    if (!payload || !payload.email || !payload.email_verified) {
-      throw new AppError("Verified Google email is required", 401);
-    }
-
-    const email = payload.email.toLowerCase();
-    const existing = await userModel.findByEmail(email);
-
-    // If existing user is ADMIN or email is in admin list, assign ADMIN role; otherwise STUDENT
-    const role: "ADMIN" | "STUDENT" =
-      existing?.role === "ADMIN" || env.adminEmailList.includes(email)
-        ? "ADMIN"
-        : "STUDENT";
-
-    const user = await userModel.upsertGoogleUser({
-      name: payload.name ?? email.split("@")[0],
-      email,
-      googleId: payload.sub,
-      role,
-    });
-
-    const token = signToken({
-      userId: user.id,
-      email: user.email,
-      role: user.role,
-    });
-
-    res.json({
-      success: true,
-      data: {
-        token,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-        },
-      },
-    });
-  },
-
   async me(req: AuthenticatedRequest, res: Response): Promise<void> {
     if (!req.user) {
       throw new AppError("Authentication required", 401);
@@ -224,6 +106,38 @@ export const authController = {
     res.json({
       success: true,
       data: updated,
+    });
+  },
+
+  async changePassword(req: AuthenticatedRequest, res: Response): Promise<void> {
+    if (!req.user) {
+      throw new AppError("Authentication required", 401);
+    }
+
+    const { currentPassword, newPassword } = req.body as {
+      currentPassword: string;
+      newPassword: string;
+    };
+
+    const user = await prisma.user.findUnique({ where: { id: req.user.userId } });
+    if (!user || !user.passwordHash) {
+      throw new AppError("User not found", 404);
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!isMatch) {
+      throw new AppError("Current password is incorrect", 401);
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 10);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: newHash },
+    });
+
+    res.json({
+      success: true,
+      data: { updated: true },
     });
   },
 };

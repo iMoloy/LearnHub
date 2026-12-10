@@ -9,7 +9,7 @@ export const NAV_ITEMS = [
   {
     label: "Home",
     href: "/",
-    color: "bg-blue-500",
+    color: "bg-indigo-600",
     icon: (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 10.5L12 3l9 7.5" />
@@ -18,9 +18,9 @@ export const NAV_ITEMS = [
     ),
   },
   {
-    label: "Course",
+    label: "Courses",
     href: "/courses",
-    color: "bg-indigo-500",
+    color: "bg-blue-600",
     icon: (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
@@ -29,24 +29,24 @@ export const NAV_ITEMS = [
     ),
   },
   {
-    label: "Certificate",
-    href: "/certificates",
-    color: "bg-amber-400",
-    icon: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="9" r="5" />
-        <path d="M9.5 13.5L8 21l4-2 4 2-1.5-7.5" />
-      </svg>
-    ),
-  },
-  {
-    label: "Learning progress",
+    label: "Learning Progress",
     href: "/progress",
-    color: "bg-blue-600",
+    color: "bg-sky-600",
     icon: (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 3v18h18" />
         <path d="M7 15l4-4 4 3 5-6" />
+      </svg>
+    ),
+  },
+  {
+    label: "Certificates",
+    href: "/certificates",
+    color: "bg-amber-500",
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="9" r="5" />
+        <path d="M9.5 13.5L8 21l4-2 4 2-1.5-7.5" />
       </svg>
     ),
   },
@@ -64,9 +64,9 @@ export const NAV_ITEMS = [
     ),
   },
   {
-    label: "Quiz",
+    label: "Skill Quizzes",
     href: "/quiz",
-    color: "bg-emerald-500",
+    color: "bg-emerald-600",
     icon: (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
@@ -104,7 +104,7 @@ function NavLinks({
                 collapsed ? "justify-center" : ""
               } ${
                 isActive
-                  ? "bg-gray-100 text-gray-900 dark:bg-neutral-900 dark:text-white"
+                  ? "bg-indigo-50/90 text-indigo-950 dark:bg-neutral-900 dark:text-white"
                   : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-neutral-400 dark:hover:bg-neutral-900/60 dark:hover:text-white"
               }`}
               aria-current={isActive ? "page" : undefined}
@@ -119,9 +119,10 @@ function NavLinks({
                 <>
                   <span className="flex-1 truncate">{item.label}</span>
                   {isActive && (
-                    <span className="text-xs text-gray-400" aria-hidden="true">
-                      ⌘
-                    </span>
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0"
+                      aria-hidden="true"
+                    />
                   )}
                 </>
               )}

@@ -40,10 +40,9 @@ A modern, full-stack Learning Management System (LMS) monorepo built with **Next
   - **Student Login:** Email & password sign-in backed by JWT sessions.
   - **Student Registration:** Account creation with Zod schema validation.
   - **Administrator Portal:** Admin sign-in tab (and `/admin/login`) routing `ADMIN` accounts directly to `/admin`.
-- **Google OAuth 2.0 Integration (`/api/auth/google` & `/api/auth/google/callback`):** CSRF state cookie validation, dynamic origin-aware `redirectUri` fallback, automatic `STUDENT` role provisioning (or `ADMIN` promotion via `ADMIN_EMAILS`).
 - **Security Hardening:**
   - `HttpOnly`, `SameSite=Lax` (and `Secure` in production) session cookies (`SESSION_COOKIE_NAME`, default `learnhub_token`).
-  - Backend `helmet`, `compression`, Zod request validation, bcrypt password hashing (10 rounds), and dual `express-rate-limit` policies (`100 req / 15 min` on `/api`, `10 req / 15 min` on `/api/auth/{register,login,google}`).
+  - Backend `helmet`, `compression`, Zod request validation, bcrypt password hashing (10 rounds), and dual `express-rate-limit` policies (`100 req / 15 min` on `/api`, `10 req / 15 min` on `/api/auth/{register,login}`).
   - Frontend HTTP security headers in `client/next.config.ts` (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `X-Robots-Tag: noindex, nofollow` on `/admin/*`).
 
 ### ⚙️ 3. Administrator Dashboard (`/admin`)
@@ -105,8 +104,7 @@ LearnHub/
 │   │   │   ├── (public)/                   # Student Portal (/, /courses, /courses/[id],
 │   │   │   │                               # /certificates, /certificates/[certCode],
 │   │   │   │                               # /progress, /community, /quiz, /profile)
-│   │   │   ├── admin/                      # Admin Login & Protected Dashboard (/admin/*)
-│   │   │   └── api/auth/google/            # Google OAuth init & callback handlers
+│   │   │   └── admin/                      # Admin Login & Protected Dashboard (/admin/*)
 │   │   ├── components/                     # UI components (Sidebar, Topbar, VideoPlayer,
 │   │   │                                   # CourseCard, CourseFilters, QuizBoard,
 │   │   │                                   # CommunityBoard, Admin forms & lists, etc.)
@@ -147,7 +145,7 @@ LearnHub/
 
 | Model | Description | Key Fields |
 | :--- | :--- | :--- |
-| **`User`** | Platform accounts | `id`, `name`, `email`, `passwordHash`, `googleId`, `role` (`STUDENT` / `ADMIN`), `createdAt` |
+| **`User`** | Platform accounts | `id`, `name`, `email`, `passwordHash`, `role` (`STUDENT` / `ADMIN`), `createdAt` |
 | **`Course`** | Published courses | `id`, `title`, `description`, `price`, `thumbnailUrl`, `instructorName`, `duration`, `discountPercent`, `createdAt`, `updatedAt` |
 | **`Lecture`** | Video curriculum | `id`, `courseId`, `title`, `description`, `videoUrl`, `position`, `createdAt` (Cascade delete with `Course`) |
 | **`Certificate`** | Earned credentials | `id`, `certCode`, `title`, `issuer`, `instructor`, `issueDate`, `grade`, `skills`, `verified`, `credentialUrl` |
@@ -166,7 +164,6 @@ All routes are mounted under `/api`.
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/auth/register` | Register a new student account | ❌ Public *(rate-limited)* |
 | `POST` | `/api/auth/login` | Login with email & password | ❌ Public *(rate-limited)* |
-| `POST` | `/api/auth/google` | Google OAuth authorization code exchange | ❌ Public *(rate-limited)* |
 | `GET` | `/api/auth/me` | Fetch authenticated user profile | ✅ Bearer JWT |
 | `PATCH` | `/api/auth/me` | Update authenticated user's display name | ✅ Bearer JWT |
 
@@ -216,7 +213,7 @@ pnpm install
 ```bash
 cp server/.env.example server/.env
 ```
-Update `server/.env` with your PostgreSQL connection strings (`DATABASE_URL` and `DATABASE_URL_UNPOOLED` for Prisma `directUrl`), `JWT_SECRET` (at least 16 characters), `FRONTEND_URL`, and optional Google OAuth credentials.
+Update `server/.env` with your PostgreSQL connection strings (`DATABASE_URL` and `DATABASE_URL_UNPOOLED` for Prisma `directUrl`), `JWT_SECRET` (at least 16 characters), and `FRONTEND_URL`.
 
 Then push the Prisma schema and seed the database:
 ```bash
@@ -229,7 +226,7 @@ pnpm --filter learnhub-server prisma:seed
 ```bash
 cp client/.env.example client/.env.local
 ```
-Ensure `API_URL=http://localhost:4000` (and Google OAuth variables if testing Google Sign-In locally).
+Ensure `API_URL=http://localhost:4000`.
 
 ### 4. Run Development Servers
 Start the backend and frontend in separate terminals from the repository root:
@@ -265,7 +262,7 @@ Run workspace tasks directly from the repository root:
 | Role | Email | Password | Access Level |
 | :--- | :--- | :--- | :--- |
 | **Administrator** | `admin@learnhub.com` | `Admin123!` | Full Admin Dashboard (`/admin`) + Course/Lecture CRUD |
-| **Student** | *(Register any email or Continue with Google)* | *(Your Password)* | Student Portal (`/`, `/courses`, `/community`, `/profile`, etc.) |
+| **Student** | *(Register any email)* | *(Your Password)* | Student Portal (`/`, `/courses`, `/community`, `/profile`, etc.) |
 
 ---
 
@@ -286,10 +283,6 @@ Run workspace tasks directly from the repository root:
    - `JWT_SECRET`: Secure random string (16+ chars, 64 chars recommended)
    - `JWT_EXPIRES_IN`: `7d`
    - `FRONTEND_URL`: Vercel frontend URL (supports comma-separated origins for CORS)
-   - `ADMIN_EMAILS`: Comma-separated admin emails (e.g. `admin@learnhub.com`)
-   - `GOOGLE_CLIENT_ID`: Google OAuth Client ID
-   - `GOOGLE_CLIENT_SECRET`: Google OAuth Client Secret
-   - `GOOGLE_REDIRECT_URI`: Optional fallback callback URL (e.g. `https://your-domain.vercel.app/api/auth/google/callback`)
 
 ### Frontend on [Vercel](https://vercel.com)
 1. Import `iMoloy/LearnHub` into Vercel.
@@ -299,8 +292,6 @@ Run workspace tasks directly from the repository root:
 3. Configure Environment Variables:
    - `API_URL`: Render backend URL (e.g. `https://learnhub-k5jp.onrender.com`)
    - `SESSION_COOKIE_NAME`: `learnhub_token`
-   - `GOOGLE_CLIENT_ID`: Google OAuth Client ID
-   - `GOOGLE_REDIRECT_URI`: `https://your-domain.vercel.app/api/auth/google/callback`
 
 ---
 

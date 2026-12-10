@@ -12,13 +12,14 @@ async function authToken(): Promise<string> {
   return token;
 }
 
-export async function createCourseAction(
-  _prev: ActionResult,
-  formData: FormData
-): Promise<ActionResult> {
-  const token = await authToken();
+function parseCourseFormData(formData: FormData) {
+  const outcomesRaw = formData.get("learningOutcomes")?.toString() ?? "";
+  const learningOutcomes = outcomesRaw
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  const payload = {
+  return {
     title: formData.get("title")?.toString().trim(),
     description: formData.get("description")?.toString().trim(),
     price: formData.get("price")?.toString().trim(),
@@ -28,10 +29,25 @@ export async function createCourseAction(
     discountPercent: formData.get("discountPercent")
       ? Number(formData.get("discountPercent"))
       : null,
+    category: formData.get("category")?.toString().trim() || "Web Development",
+    level: formData.get("level")?.toString().trim() || "BEGINNER",
+    status: formData.get("status")?.toString().trim() || "PUBLISHED",
+    learningOutcomes,
   };
+}
+
+export async function createCourseAction(
+  _prev: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const token = await authToken();
+  const payload = parseCourseFormData(formData);
 
   if (!payload.title || !payload.description || !payload.price || !payload.thumbnailUrl) {
-    return { success: false, error: "Title, description, price, and thumbnail are required." };
+    return {
+      success: false,
+      error: "Title, description, price, and thumbnail are required.",
+    };
   }
 
   try {
@@ -53,18 +69,7 @@ export async function updateCourseAction(
   formData: FormData
 ): Promise<ActionResult> {
   const token = await authToken();
-
-  const payload = {
-    title: formData.get("title")?.toString().trim(),
-    description: formData.get("description")?.toString().trim(),
-    price: formData.get("price")?.toString().trim(),
-    thumbnailUrl: formData.get("thumbnailUrl")?.toString().trim(),
-    instructorName: formData.get("instructorName")?.toString().trim() || null,
-    duration: formData.get("duration")?.toString().trim() || null,
-    discountPercent: formData.get("discountPercent")
-      ? Number(formData.get("discountPercent"))
-      : null,
-  };
+  const payload = parseCourseFormData(formData);
 
   try {
     await api.put(`/api/courses/${id}`, payload, { token });

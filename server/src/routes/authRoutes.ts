@@ -4,7 +4,7 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
 import { loginRateLimiter } from "../middleware/rateLimit.js";
 import { validate } from "../middleware/validate.js";
 import {
-  googleAuthSchema,
+  changePasswordSchema,
   loginSchema,
   registerSchema,
   updateProfileSchema,
@@ -27,19 +27,19 @@ router.post(
   asyncHandler(authController.login)
 );
 
-router.post(
-  "/google",
-  loginRateLimiter,
-  validate({ body: googleAuthSchema }),
-  asyncHandler(authController.googleLogin)
-);
-
 router.get("/me", authMiddleware, asyncHandler(authController.me));
 router.patch(
   "/me",
   authMiddleware,
   validate({ body: updateProfileSchema }),
   asyncHandler(authController.updateMe)
+);
+
+router.post(
+  "/change-password",
+  authMiddleware,
+  validate({ body: changePasswordSchema }),
+  asyncHandler(authController.changePassword)
 );
 
 export default router;

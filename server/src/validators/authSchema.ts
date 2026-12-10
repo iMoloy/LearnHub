@@ -11,11 +11,11 @@ export const registerSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
-export const googleAuthSchema = z.object({
-  code: z.string().min(1, "Authorization code is required"),
-  redirectUri: z.string().url("Valid redirect URI is required").optional(),
-});
-
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required"),
+  newPassword: z.string().min(6, "New password must be at least 6 characters").max(128),
 });

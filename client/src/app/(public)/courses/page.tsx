@@ -18,6 +18,8 @@ interface CoursesPageProps {
     search?: string;
     pricing?: string;
     sort?: string;
+    category?: string;
+    level?: string;
   }>;
 }
 
@@ -26,6 +28,8 @@ async function getCourses(params: {
   search: string;
   pricing: string;
   sort: string;
+  category: string;
+  level: string;
 }): Promise<PaginatedResponse<Course>> {
   const qs = new URLSearchParams({
     page: String(params.page),
@@ -34,6 +38,8 @@ async function getCourses(params: {
   if (params.search) qs.set("search", params.search);
   if (params.pricing && params.pricing !== "all") qs.set("pricing", params.pricing);
   if (params.sort && params.sort !== "newest") qs.set("sort", params.sort);
+  if (params.category && params.category !== "All") qs.set("category", params.category);
+  if (params.level && params.level !== "ALL") qs.set("level", params.level);
 
   try {
     return await api.get<PaginatedResponse<Course>>(`/api/courses?${qs.toString()}`, {
@@ -55,12 +61,16 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
   const search = raw.search?.trim() ?? "";
   const pricing = raw.pricing ?? "all";
   const sort = raw.sort ?? "newest";
+  const category = raw.category?.trim() ?? "All";
+  const level = raw.level?.trim() ?? "ALL";
 
   const { data: courses, pagination } = await getCourses({
     page,
     search,
     pricing,
     sort,
+    category,
+    level,
   });
 
   function buildPageHref(targetPage: number) {
@@ -68,14 +78,16 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
     if (search) qs.set("search", search);
     if (pricing !== "all") qs.set("pricing", pricing);
     if (sort !== "newest") qs.set("sort", sort);
+    if (category !== "All") qs.set("category", category);
+    if (level !== "ALL") qs.set("level", level);
     if (targetPage > 1) qs.set("page", String(targetPage));
     const str = qs.toString();
     return str ? `/courses?${str}` : "/courses";
   }
 
   return (
-    <section>
-      <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+    <section className="max-w-7xl mx-auto">
+      <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
         All Courses
       </h1>
 
@@ -84,16 +96,22 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
           initialSearch={search}
           initialPricing={pricing}
           initialSort={sort}
+          initialCategory={category}
+          initialLevel={level}
           total={pagination.total}
         />
       </Suspense>
 
       {courses.length === 0 ? (
         <EmptyState
-          title={search || pricing !== "all" ? "No matching courses" : undefined}
+          title={
+            search || pricing !== "all" || category !== "All" || level !== "ALL"
+              ? "No matching courses"
+              : undefined
+          }
           description={
-            search || pricing !== "all"
-              ? "Try adjusting your search query or pricing filter."
+            search || pricing !== "all" || category !== "All" || level !== "ALL"
+              ? "Try adjusting your search query, topic, level, or pricing filter."
               : undefined
           }
         />

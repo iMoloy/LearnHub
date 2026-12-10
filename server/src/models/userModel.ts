@@ -31,29 +31,6 @@ export const userModel = {
     });
   },
 
-  upsertGoogleUser(data: {
-    name: string;
-    email: string;
-    googleId: string;
-    role?: "ADMIN" | "STUDENT";
-  }) {
-    const role = data.role ?? "STUDENT";
-    return prisma.user.upsert({
-      where: { email: data.email.toLowerCase() },
-      update: {
-        googleId: data.googleId,
-        name: data.name,
-        role,
-      },
-      create: {
-        name: data.name,
-        email: data.email.toLowerCase(),
-        googleId: data.googleId,
-        role,
-      },
-    });
-  },
-
   updateName(id: number, name: string) {
     return prisma.user.update({
       where: { id },

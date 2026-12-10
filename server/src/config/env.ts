@@ -19,10 +19,6 @@ const envSchema = z.object({
           .every((u) => z.string().url().safeParse(u).success),
       { message: "FRONTEND_URL must contain valid URL(s)" }
     ),
-  GOOGLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_SECRET: z.string().optional(),
-  GOOGLE_REDIRECT_URI: z.string().optional(),
-  ADMIN_EMAILS: z.string().default(""),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -32,9 +28,4 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = {
-  ...parsed.data,
-  adminEmailList: parsed.data.ADMIN_EMAILS.split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean),
-};
+export const env = parsed.data;

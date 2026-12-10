@@ -32,6 +32,31 @@ export function authMiddleware(
   }
 }
 
+export function optionalAuthMiddleware(
+  req: AuthenticatedRequest,
+  _res: Response,
+  next: NextFunction
+): void {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    next();
+    return;
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    next();
+    return;
+  }
+
+  try {
+    req.user = verifyToken(token);
+  } catch {
+    // Ignore invalid/expired token on optional auth routes
+  }
+  next();
+}
+
 export function requireAdmin(
   req: AuthenticatedRequest,
   _res: Response,

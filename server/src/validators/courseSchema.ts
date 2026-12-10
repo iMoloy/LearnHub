@@ -17,7 +17,10 @@ export const courseListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
   search: z.string().trim().max(100).optional(),
   pricing: z.enum(["all", "free", "paid", "discounted"]).default("all"),
-  sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
+  sort: z.enum(["newest", "price_asc", "price_desc", "popular"]).default("newest"),
+  category: z.string().trim().max(80).optional(),
+  level: z.enum(["ALL", "BEGINNER", "INTERMEDIATE", "ADVANCED"]).default("ALL"),
+  status: z.enum(["PUBLISHED", "DRAFT", "ALL"]).default("PUBLISHED"),
 });
 
 export const createCourseSchema = z.object({
@@ -34,6 +37,15 @@ export const createCourseSchema = z.object({
     .max(100)
     .nullable()
     .optional(),
+  category: z.string().trim().min(2).max(60).default("Web Development"),
+  level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]).default("BEGINNER"),
+  status: z.enum(["DRAFT", "PUBLISHED"]).default("PUBLISHED"),
+  learningOutcomes: z.array(z.string().trim().min(2).max(240)).max(12).default([]),
 });
 
 export const updateCourseSchema = createCourseSchema.partial();
+
+export const createReviewSchema = z.object({
+  rating: z.coerce.number().int().min(1, "Rating must be 1 to 5").max(5, "Rating must be 1 to 5"),
+  comment: z.string().trim().min(5, "Review comment must be at least 5 characters").max(1500),
+});

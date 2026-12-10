@@ -4,17 +4,27 @@
 :root {
   --bg-page: #f8f9fa;
   --bg-surface: #ffffff;
+  --surface-elevated: #f3f4f6;
   --border-subtle: #eef0f2;
+  --border-hover: #d1d5db;
   --text-main: #111827;
   --text-muted: #6b7280;
+  --accent-primary: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef2ff;
 }
 
 .dark {
   --bg-page: #000000;
   --bg-surface: #0a0a0a;
+  --surface-elevated: #141414;
   --border-subtle: #1f1f1f;
+  --border-hover: #333333;
   --text-main: #ffffff;
   --text-muted: #a3a3a3;
+  --accent-primary: #818cf8;
+  --accent-hover: #6366f1;
+  --accent-soft: #1e1b4b;
 }
 
 * {
@@ -29,10 +39,24 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 @keyframes learnhub-spin-reverse {

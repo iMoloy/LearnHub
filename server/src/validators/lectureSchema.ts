@@ -42,6 +42,7 @@ export const createLectureSchema = z.object({
   title: z.string().trim().min(2, "Title must be at least 2 characters").max(200),
   description: z.string().trim().max(2000).default(""),
   videoUrl: youtubeUrl,
+  durationMinutes: z.coerce.number().int().min(1).max(600).nullable().optional(),
   position: z.coerce.number().int().min(0).default(0),
 });
 
